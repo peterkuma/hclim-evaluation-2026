@@ -117,6 +117,14 @@ this repository.
 
 ## Releases
 
+### 2.0.0 (2026-12-09)
+
+- Added code for the preprint “21st-century projections by the HCLIM43-ALADIN regional climate model over Europe in the EURO-CORDEX-CMIP6 framework.”
+
+### 1.1.0 (2026-10-01)
+
+- Minor improvements in the documentation.
+
 ### 1.0.0 (2026-09-17)
 
 - Initial release for the submitted manuscript.
