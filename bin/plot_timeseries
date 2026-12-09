@@ -5,15 +5,15 @@ Usage: bin/plot_timeseries INPUT SOURCE... START_REF END_REF START END START_FUT
 
 Arguments:
 
-  INPUT		 Input directory.
-  SOURCE		Source name.
-  START_REF	 Start year of the reference time period.
-  END_REF	   End year of the reference time period.
-  START		 Start year of the time period to plot.
-  END		   End year of the time period to plot.
+  INPUT         Input directory.
+  SOURCE        Source name.
+  START_REF     Start year of the reference time period.
+  END_REF       End year of the reference time period.
+  START         Start year of the time period to plot.
+  END           End year of the time period to plot.
   START_FUTURE  Start year of the future time period.
-  END_FUTURE	End year of the future time period.
-  OUTPUT		Output plot.
+  END_FUTURE    End year of the future time period.
+  OUTPUT        Output plot.
 """
 
 import string
@@ -60,7 +60,6 @@ VARS = [
 	"tasmin",
 	"tasmax",
 	"pr",
-	# "psl",
 ]
 
 SEASONS = [
@@ -105,10 +104,17 @@ MARKERS = [
 ]
 
 VAR_LABEL = {
-	"tas": "Near-surf. temp.",
+	"tas": "Near-surface temperature",
 	"tasmin": "Daily min. near-surf. temp.",
 	"tasmax": "Daily max. near-surf. temp.",
-	"pr": "Precip.",
+	"pr": "Precipitation",
+}
+
+VAR_YLIM = {
+	"tas": [-1, 7],
+	"tasmin": [-1, 7],
+	"tasmax": [-1, 7],
+	"pr": [-30, 20],
 }
 
 SIGMA = 10  # Gaussian smoothing kernel sigma for all but precipitation.
@@ -134,9 +140,7 @@ def read(input_, season, var, region, sources, period, index=None):
 				"end_year": period[1],
 			}
 		)
-		dd1 = io.read_dataset(
-			input_, desc, vars, False, index=index, req_one=True
-		)
+		dd1 = io.read_dataset(input_, desc, vars, False, index=index, req_one=True)
 		dd += [dd1[0]]
 	return dd
 
@@ -154,6 +158,14 @@ def calc_relative(z1, z2, var, units):
 	return z, units
 
 
+def pr_transform(x):
+	return 100 * (np.exp(x) - 1)
+
+
+def pr_transform_inv(x):
+	return np.log(x / 100 + 1)
+
+
 def get_figsize(nrows, ncols):
 	w = FIG_WIDTH
 	h = nrows * AXIS_HEIGHT + BOTTOM_MARGIN + TOP_MARGIN
@@ -165,9 +177,10 @@ def init_figure(nrows, ncols):
 	fig = plt.figure(figsize=figsize)
 	return GridSpec(
 		nrows,
-		ncols,
-		hspace=0.1,
-		wspace=0.21,
+		ncols * 2 - 1,
+		hspace=0.11,
+		wspace=0,
+		width_ratios=[1, 0.13, 1, 0.13, 1, 0.25, 1],
 		bottom=(BOTTOM_MARGIN / figsize[1]),
 		top=(1 - TOP_MARGIN / figsize[1]),
 	)
@@ -190,6 +203,7 @@ def plot_panel(
 	init=True,
 	with_xlabel=True,
 	with_xticks=True,
+	with_yticks=True,
 	with_ylabel=True,
 	with_title=True,
 	offset=0,
@@ -215,16 +229,22 @@ def plot_panel(
 	line = plt.Line2D([], [], color=color, marker=marker, markersize=3)
 	plt.fill_between(x, yl, yh, color=color, alpha=0.2, edgecolor="none")
 
-	if var == "pr":
-		fmt = mpl.ticker.FuncFormatter(
-			lambda x, pos: f"{100 * (np.exp(x) - 1):.0f}"
-		)
-		plt.gca().yaxis.set_major_formatter(fmt)
-
 	plt.gca().set_xticks(np.arange(2000, 2100 + 25, 25))
-
+	ylim = VAR_YLIM[var]
 	ylocator = mpl.ticker.MaxNLocator(nbins=5, steps=[1, 2, 2.5, 5, 10])
-	plt.gca().yaxis.set_major_locator(ylocator)
+	if var == "pr":
+		fmt = mpl.ticker.FuncFormatter(lambda x, pos: f"{pr_transform(x):.0f}")
+		plt.gca().yaxis.set_major_formatter(fmt)
+		ylim = pr_transform_inv(np.array(VAR_YLIM[var]))
+		yticks = ylocator.tick_values(VAR_YLIM[var][0], VAR_YLIM[var][1])
+		yticks_minor = np.concatenate(
+			[np.linspace(a, b, 5)[1:-1] for a, b in zip(yticks[:-1], yticks[1:])]
+		)
+		plt.gca().set_yticks(pr_transform_inv(yticks))
+		plt.gca().set_yticks(pr_transform_inv(yticks_minor), minor=True)
+	else:
+		plt.gca().yaxis.set_major_locator(ylocator)
+	plt.ylim(ylim)
 
 	xticks = plt.gca().get_xticks()
 	yticks = np.interp(xticks, x, ym)
@@ -268,9 +288,17 @@ def plot_panel(
 
 	if init:
 		if with_xlabel:
-			plt.xlabel("Time")
+			plt.text(
+				0.5,
+				0.025,
+				"Time (year)",
+				transform=plt.gcf().transFigure,
+				ha="center",
+			)
 		if not with_xticks:
 			plt.gca().set_xticklabels([])
+		if not with_yticks:
+			plt.gca().set_yticklabels([])
 		if with_ylabel:
 			plt.ylabel(season)
 			plt.gca().yaxis.set_label_coords(-0.12, 0.5)
@@ -324,7 +352,7 @@ def main(
 	for i, season in enumerate(SEASONS):
 		for j, var in enumerate(VARS):
 			lines = []
-			plt.subplot(gs[i * ncols + j])
+			plt.subplot(gs[i, j * 2])
 			for k, region in enumerate(REGIONS):
 				dd_ref = read(
 					input_,
@@ -371,13 +399,13 @@ def main(
 						init=(k == 0),
 						with_xticks=(i == len(SEASONS) - 1),
 						with_xlabel=(i == len(SEASONS) - 1 and j == 0),
+						with_yticks=(j == 0 or j == 3),
 						with_ylabel=(j == 0),
 						with_title=(i == 0),
 						offset=k,
 					)
 				]
 			n += 1
-			# if i == 0 and j == len(VARS) - 1:
 			if i == 0 and j == 0:
 				plot_legend(lines, REGIONS)
 	plt.savefig(output, bbox_inches="tight", pad_inches=0)
