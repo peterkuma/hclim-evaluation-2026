@@ -279,13 +279,19 @@ def plot_legend(type_, pos, offset, layout):
 		Line2D([0.25, 0.75], [0.25, 0.75], color="k"),
 	)
 
-	handles = [noens, ens]
-	labels = ["Not in ensemble", "Ensemble"]
-	if type_ == "diff":
+	handles = []
+	labels = []
+	if type_ != "diff_multi":
+		handles += [noens, ens]
+		labels += ["Not in ensemble", "Ensemble"]
+	if type_ in ["diff", "diff_multi"]:
 		handles += [notrobust, conflicting]
 		labels += ["No change or no robust signal", "Conflicting signals"]
-	handles += [nonsig]
-	labels += ["Non-significant " + ("trend" if type_ == "trend" else "anomaly")]
+	if type_ != "diff_multi":
+		handles += [nonsig]
+		labels += [
+			"Non-significant " + ("trend" if type_ == "trend" else "anomaly")
+		]
 
 	plt.gcf().legend(
 		handles,
@@ -726,7 +732,7 @@ def plot_panels(gs, dd, name, bounds_abs, bounds_rel, cmap_abs, cmap_rel):
 
 def savefig(output, file, title):
 	filename = os.path.join(output, file + ".pdf")
-	plt.savefig(filename, bbox_inches="tight")
+	plt.savefig(filename, bbox_inches="tight", pad_inches=0)
 	print("-> %s" % filename)
 
 
@@ -785,7 +791,8 @@ def plot_diff_multi(
 	gs = init_figure(nrows, ncols)
 	plot_panels(gs, dd, name, bounds_abs, bounds_rel, cmap_abs, cmap_rel)
 
-	label_abs = misc.get_pretty_var_label(ds.attr(d_ref, "long_name", var=name))
+	label = misc.get_pretty_var_label(ds.attr(d_ref, "long_name", var=name))
+	label_abs = label
 	label_rel = "Anomaly from %d–%d" % (periods[0][0], periods[0][1])
 
 	letters_abs = [string.ascii_lowercase[i] for i in range(0, n, ncols)]
@@ -824,7 +831,9 @@ def plot_diff_multi(
 		True,
 	)
 
-	title = "%s ensemble mean" % season
+	plot_legend(type_, 0, 0, "horizontal")
+
+	title = "%s %s ensemble mean" % (label, season)
 	plt.suptitle(
 		title, y=(1 - 0.5 * MARGIN / plt.gcf().get_size_inches()[1]), fontsize=9
 	)
