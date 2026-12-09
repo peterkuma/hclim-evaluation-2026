@@ -1,4 +1,4 @@
-# Code for the manuscripts evaluating HCLIM43-ALADIN
+# Code for manuscripts evaluating HCLIM43-ALADIN
 
 This repository contains processing and plotting code for the manuscripts
 [Evaluation of historical simulations in the HCLIM43-ALADIN regional climate
