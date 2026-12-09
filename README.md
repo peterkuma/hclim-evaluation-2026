@@ -1,11 +1,15 @@
 # Code for the manuscript “Evaluation of historical simulations in the HCLIM43-ALADIN regional climate downscaling ensemble over Europe in the EURO-CORDEX-CMIP6 framework”
 
-This repository contains processing and plotting code for the manuscript
+This repository contains processing and plotting code for the manuscripts
 [Evaluation of historical simulations in the HCLIM43-ALADIN regional climate
 downscaling ensemble over Europe in the EURO-CORDEX-CMIP6
-framework](https://doi.org/10.5281/zenodo.22813644). The results are presented
-in the presentation [New ensemble of regional climate projections for
-Europe](https://doi.org/10.5281/zenodo.20340840).
+framework](https://doi.org/10.5281/zenodo.22813644) and [21st-century
+projections by the HCLIM43-ALADIN regional climate model over Europe in the
+EURO-CORDEX-CMIP6 framework](https://doi.org/10.5281/zenodo.24278218). The
+results are presented in the slides [New ensemble of regional climate
+projections for Europe](https://doi.org/10.5281/zenodo.20340840) and poster
+[Regionally downscaled CMIP6 simulations over Europe by
+HCLIM43-ALADIN](https://doi.org/10.5281/zenodo.24278670).
 
 This code processes data from HCLIM43-ALADIN (a regional climate model, RCM)
 downscaled simulations of a number of general circulation models (GCMs) and the
@@ -119,7 +123,8 @@ this repository.
 
 ### 2.0.0 (2026-12-09)
 
-- Added code for the preprint “21st-century projections by the HCLIM43-ALADIN regional climate model over Europe in the EURO-CORDEX-CMIP6 framework.”
+- Added code for the manuscript “21st-century projections by the HCLIM43-ALADIN
+  regional climate model over Europe in the EURO-CORDEX-CMIP6 framework.”
 
 ### 1.1.0 (2026-10-01)
 
