@@ -6,8 +6,8 @@ Usage: bin/plot_map mean|trend|diff VAR SEASON START1 END1 [START2 END2] INPUT S
 
 Arguments:
 
-  TYPE	    Plot type. One of: "mean" (period mean), "trend" (period linear trend), "diff" (period difference), or "diff_multi" (period difference with multiple periods and scenarios)
-  VAR	    Variable name.
+  TYPE      Plot type. One of: "mean" (period mean), "trend" (period linear trend), "diff" (period difference), or "diff_multi" (period difference with multiple periods and scenarios)
+  VAR       Variable name.
   SEASON    Season.
   START1    Start year (first period).
   END1	    End year (first period).
