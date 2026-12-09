@@ -1,4 +1,4 @@
-# Code for the manuscript “Evaluation of historical simulations in the HCLIM43-ALADIN regional climate downscaling ensemble over Europe in the EURO-CORDEX-CMIP6 framework”
+# Code for the manuscripts evaluating HCLIM43-ALADIN
 
 This repository contains processing and plotting code for the manuscripts
 [Evaluation of historical simulations in the HCLIM43-ALADIN regional climate
